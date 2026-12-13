@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11110f">
+  <title>Actif7zz Shop</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#11110f;--panel:#24221d;--gold:#d9bd83;--muted:#aaa18f;--line:#48402f}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5ebd7;font:15px system-ui,-apple-system,sans-serif}
+    .wrap{max-width:620px;margin:auto;padding:18px 15px 30px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+    .logo{width:46px;height:46px;border-radius:13px;background:var(--gold);color:#17130d;display:grid;place-items:center;font-weight:900;font-size:20px}
+    .brand{font-weight:850;letter-spacing:2px;font-size:19px}.sub{font-size:10px;color:var(--gold);letter-spacing:2px}
+    .hero,.panel,.product{background:var(--panel);border:1px solid #373125;border-radius:17px;padding:16px}
+    .hero{background:linear-gradient(135deg,#30291e,#1e1c18);margin-bottom:18px}
+    .eyebrow{color:var(--gold);font-size:11px;letter-spacing:1.5px;font-weight:700}
+    h1{font-size:26px;line-height:1.15;margin:9px 0}h2{font-size:20px;margin:0 0 14px}p{color:var(--muted);line-height:1.5}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .product .symbol{height:75px;border-radius:12px;background:#373125;display:grid;place-items:center;color:var(--gold);font-size:35px;margin-bottom:12px}
+    .tag{font-size:9px;color:#e2c58c;letter-spacing:1px}.price{color:#e2c58c;font-weight:750;margin:8px 0}
+    button{border:0;border-radius:11px;padding:11px 13px;background:var(--gold);color:#17130d;font-weight:750;cursor:pointer}
+    button.secondary{background:transparent;color:var(--gold);border:1px solid var(--line)}
+    button.full{width:100%;margin-top:10px}button:disabled{opacity:.45}
+    nav{position:sticky;bottom:8px;background:#1c1a16;border:1px solid var(--line);border-radius:15px;padding:7px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:20px}
+    nav button{background:transparent;color:var(--muted);font-size:11px;padding:9px 3px}nav button.active{background:#55462c;color:#f0d39c}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #383329}
+    input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#171612;color:#fff;margin:6px 0 12px;font:inherit}
+    .muted{color:var(--muted);font-size:12px}.notice{color:#e8d5aa;background:#383123;padding:10px;border-radius:10px;margin:10px 0}
+    .hidden{display:none!important}.section{margin-top:18px}.foot{text-align:center;color:#8c8577;font-size:10px;margin-top:18px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">A7</div><div><div class="brand">ACTIF7ZZ</div><div class="sub">THE EXCLUSIVE SHOP</div></div></header>
+  <main id="app">
+    <section id="home">
+      <div class="hero"><div class="eyebrow">BIENVENUE CHEZ ACTIF7ZZ</div><h1>L'exclusivité, à portée de main.</h1><p>Découvre notre sélection et profite d'une expérience premium.</p><button onclick="show('catalogue')">Explorer la boutique →</button></div>
+      <h2>Nos sélections</h2><div class="grid" id="featured"></div>
+    </section>
+    <section id="catalogue" class="hidden"><h2>Catalogue</h2><input id="search" placeholder="Rechercher un article…" oninput="renderProducts()"><div class="grid" id="products"></div></section>
+    <section id="cart" class="hidden"><h2>Mon panier</h2><div id="cartItems"></div><div class="row"><b>Total</b><b id="total" class="price">0 CHF</b></div><button class="full" id="checkout" onclick="checkout()">Continuer vers le paiement</button><p class="muted">Le paiement réel sera activé après connexion d'un fournisseur et du backend sécurisé.</p></section>
+    <section id="account" class="hidden"><h2>Mon compte</h2><div class="panel"><p id="telegramUser">Profil Telegram non détecté (ouverture hors Telegram).</p><label>Nom affiché</label><input id="displayName" placeholder="Ton nom"></div></section>
+    <section id="orders" class="hidden"><h2>Mes commandes</h2><div id="orderList" class="panel"><p>Aucune commande enregistrée dans cette version de démonstration.</p></div></section>
+    <section id="support" class="hidden"><h2>Support client</h2><div class="panel"><p>Décris ta demande. Le raccordement à un système de tickets ou au bot reste à configurer.</p><textarea id="supportMsg" rows="4" placeholder="Écris ton message…"></textarea><button onclick="sendSupport()">Préparer le message</button></div></section>
+    <section id="admin" class="hidden"><h2>Administration</h2><div class="panel"><div class="eyebrow">ESPACE PROPRIÉTAIRE</div><p>Le panneau réel doit être protégé par une authentification côté serveur et une liste d'identifiants administrateurs. Ne pas utiliser un simple mot de passe JavaScript.</p><p class="muted">Catalogue : 4 articles · Commandes : données de démonstration uniquement.</p></div></section>
+  </main>
+  <div id="notice" class="notice hidden"></div>
+  <nav>
+    <button class="active" data-tab="home" onclick="show('home',this)">⌂<br>Accueil</button>
+    <button data-tab="catalogue" onclick="show('catalogue',this)">◇<br>Catalogue</button>
+    <button data-tab="cart" onclick="show('cart',this)">▢<br>Panier <span id="cartCount">0</span></button>
+    <button data-tab="account" onclick="show('account',this)">○<br>Compte</button>
+  </nav>
+  <div class="foot">ACTIF7ZZ · EXCLUSIVE EXPERIENCE</div>
+</div>
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const items = [
+    {id:1,name:"Essentiel",desc:"Article classique",price:29,symbol:"◈",tag:"POPULAIRE"},
+    {id:2,name:"Premium",desc:"Sélection exclusive",price:49,symbol:"✦",tag:"EXCLUSIF"},
+    {id:3,name:"Collection",desc:"Pack découverte",price:79,symbol:"◇",tag:"NOUVEAU"},
+    {id:4,name:"Signature",desc:"Édition spéciale",price:99,symbol:"♛",tag:"LIMITÉ"}
+  ];
+  let cart = [];
+  const fmt = n => n.toFixed(2)+" CHF";
+  function card(p){return `<article class="product"><div class="symbol">${p.symbol}</div><div class="tag">${p.tag}</div><b>${p.name}</b><div class="muted">${p.desc}</div><div class="price">${fmt(p.price)}</div><button class="secondary" onclick="add(${p.id})">Ajouter +</button></article>`}
+  function renderProducts(){
+    const q=(document.getElementById('search')?.value||'').toLowerCase();
+    const html=items.filter(p=>p.name.toLowerCase().includes(q)).map(card).join('');
+    document.getElementById('products').innerHTML=html;
+  }
+  document.getElementById('featured').innerHTML=items.slice(0,2).map(card).join('');
+  renderProducts();
+  function show(id,btn){
+    document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+    if(id==='cart')renderCart(); if(id==='orders')renderOrders();
+  }
+  function note(s){const n=document.getElementById('notice');n.textContent=s;n.classList.remove('hidden');setTimeout(()=>n.classList.add('hidden'),3500)}
+  function add(id){cart.push(items.find(p=>p.id===id));document.getElementById('cartCount').textContent=cart.length;note('Article ajouté au panier.')}
+  function renderCart(){
+    const el=document.getElementById('cartItems');
+    el.innerHTML=cart.length?cart.map((p,i)=>`<div class="row"><span>${p.name}<br><small class="muted">${fmt(p.price)}</small></span><button class="secondary" onclick="removeItem(${i})">Retirer</button></div>`).join(''):'<p>Ton panier est vide.</p>';
+    document.getElementById('total').textContent=fmt(cart.reduce((s,p)=>s+p.price,0));
+    document.getElementById('checkout').disabled=!cart.length;
+  }
+  function removeItem(i){cart.splice(i,1);document.getElementById('cartCount').textContent=cart.length;renderCart()}
+  function checkout(){note('Démo uniquement : aucun paiement ni commande réelle n’a été effectué.');}
+  function renderOrders(){document.getElementById('orderList').innerHTML='<p>Aucune commande enregistrée. Les commandes réelles nécessitent un backend.</p>'}
+  function sendSupport(){
+    const msg=document.getElementById('supportMsg').value.trim();
+    if(!msg)return note('Écris un message avant de continuer.');
+    if(tg){tg.sendData(JSON.stringify({type:'support_message',message:msg}));note('Message transmis à Telegram si le bot gère cet événement.')}
+    else note('Message préparé. Ouvre la Mini App depuis Telegram pour tester son intégration.');
+    document.getElementById('supportMsg').value='';
+  }
+  const u=tg?.initDataUnsafe?.user;
+  if(u){document.getElementById('telegramUser').textContent=`Connecté : ${u.first_name||''} ${u.last_name||''} (@${u.username||'sans_username'})`;document.getElementById('displayName').value=[u.first_name,u.last_name].filter(Boolean).join(' ')}
+</script>
+</body>
+</html>
